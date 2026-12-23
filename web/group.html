@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Group order</title>
+<style>body{font:15px system-ui;max-width:560px;margin:20px auto;padding:0 12px}.r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #8884}button{background:#fc8019;color:#fff;border:0;border-radius:8px;padding:6px 10px}input{padding:8px;width:70%}</style></head><body>
+<h2>Add to the group order</h2><p>Dishes are filtered to the host's diet and allergies. The host confirms and pays.</p>
+<input id="q" placeholder="search a dish"><button onclick="s()">Search</button><div id="res"></div><h3>Cart so far</h3><div id="cart"></div>
+<script>const g=location.pathname.split("/").pop(),e=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+async function s(){const d=await(await fetch(`/api/group/${g}/search?q=`+encodeURIComponent(q.value))).json();res.innerHTML=Array.isArray(d)?d.map(x=>`<div class=r><span>${e(x.name)} · ${e(x.restaurant)} · ₹${x.price}</span><button onclick="add('${x.id}')">Add</button></div>`).join(""):e(d.error)}
+async function add(id){await fetch(`/api/group/${g}/add`,{method:"POST",body:JSON.stringify({dish_id:id})});c()}
+async function c(){const d=await(await fetch(`/api/group/${g}/cart`)).json();cart.innerHTML=(d.items||[]).map(i=>`<div class=r><span>${i.quantity}× ${e(i.name)}</span><b>₹${i.price*i.quantity}</b></div>`).join("")+(d.total?`<b>Total ₹${d.total}</b>`:d.error||"Empty")}c();</script></body></html>

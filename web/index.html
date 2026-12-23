@@ -14,7 +14,7 @@ input,select,button{font:inherit;padding:8px;border-radius:8px;border:1px solid 
 <select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select><input id="al" placeholder="allergens, comma separated (peanut, tree_nut)">
 <select id="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select><input id="bud" type="number" value="500" placeholder="budget">
 <button onclick="go('signup')">Sign up</button><button onclick="go('login')">Log in</button><button onclick="go('guest')">Try as guest</button><small id="err"></small></div>
-<main hidden id="app"><section class="card" id="chat"><div id="log"></div><form id="f"><input id="q" autocomplete="off" placeholder="order something spicy under 300, no peanuts..."><button>Send</button></form></section>
+<main hidden id="app"><section class="card" id="chat"><div id="log"></div><form id="f"><input id="q" autocomplete="off" placeholder="order something spicy under 300, no peanuts..."><button type="button" id="mic" title="Speak">🎤</button><button>Send</button></form><label><input type="checkbox" id="spk"> Read replies aloud</label> <button onclick="grp()">Group order link</button></section>
 <aside class="card"><h3>Your cart</h3><div id="cart">Empty</div><hr><div id="track"></div></aside></main>
 <script>
 const $=id=>document.getElementById(id);let T=localStorage.tw||"";
@@ -30,12 +30,16 @@ function cart(c){$("cart").innerHTML=c.items.length?c.items.map(i=>`<div class=r
 async function edit(){const al=prompt("Allergens (comma separated, blank = none)");if(al===null)return;const b=prompt("Default budget in rupees");
  const r=await api("/api/profile",{method:"PATCH",body:JSON.stringify({allergens:al.split(",").map(s=>s.trim()).filter(Boolean),...(+b?{budget:+b}:{})})});
  if(r.ok){msg("Profile updated. Your cart was cleared so every item is re-checked against it.","a");boot()}else msg((await r.json()).error,"a")}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$("mic").hidden=true;else $("mic").onclick=()=>{const r=new SR();r.lang="en-IN";r.onresult=e=>{$("q").value=e.results[0][0].transcript;$("f").requestSubmit()};r.start()};
+function say(t){if($("spk").checked&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(t))}
+async function grp(){const j=await(await api("/api/group",{method:"POST"})).json();msg("Share this with friends (valid 24h): "+location.origin+"/group/"+j.group_id,"a")}
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 function watch(id){const t=setInterval(async()=>{const s=await(await api("/api/track/"+id)).json();$("track").textContent=`Order ${id}: ${s.status}`;if(["DELIVERED","CANCELLED"].includes(s.status))clearInterval(t)},4000)}
 $("f").onsubmit=async e=>{e.preventDefault();const t=$("q").value.trim();if(!t)return;$("q").value="";msg(t,"u");
  const r=await api("/api/chat",{method:"POST",body:JSON.stringify({message:t})});const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
  while(true){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split("\n\n");buf=parts.pop();
-  for(const p of parts){const ev=JSON.parse(p.slice(6));if(ev.type=="text"||ev.type=="error")msg(ev.text,"a");
+  for(const p of parts){const ev=JSON.parse(p.slice(6));if(ev.type=="text"||ev.type=="error"){msg(ev.text,"a");say(ev.text)}
    else if(ev.type=="cart")cart(ev.cart);else if(ev.type=="tool"){const d=document.createElement("details");d.innerHTML=`<summary>🔧 ${ev.name}(${esc(JSON.stringify(ev.args))})</summary><pre>${esc(JSON.stringify(ev.result,null,1))}</pre>`;$("log").append(d);
     if(ev.name=="place_order"&&ev.result.order_id)watch(ev.result.order_id)}}}};
 if(T)boot();

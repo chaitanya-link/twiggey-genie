@@ -29,6 +29,12 @@ TOOLS = {
     "place_order": lambda u, a: core.place(u, a["confirmation_id"], True),
     "track_order": lambda u, a: core.track(u, a["order_id"]), "cancel_order": lambda u, a: core.cancel(u, a["order_id"])}
 SESS = {}
+def weather(city, hour):
+    try:
+        rs = [r for r in core.R.values() if r["city"] == city]
+        w = httpx.get("https://api.open-meteo.com/v1/forecast", timeout=3, params={"latitude": rs[0]["lat"], "longitude": rs[0]["lng"], "current": "temperature_2m,precipitation"}).json()["current"]
+        return f'{w["temperature_2m"]}C and {"raining" if w["precipitation"] > 0 else "dry"}'
+    except Exception: return ""
 
 def llm(messages):
     r = httpx.post(os.getenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai").rstrip("/") + "/chat/completions",
@@ -53,7 +59,7 @@ def context(uid):
     hour = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).hour
     meal = "breakfast" if 6 <= hour < 11 else "lunch" if hour < 15 else "snacks" if hour < 19 else "dinner" if hour < 23 else "late-night"
     usual = core.usual(uid)
-    return (SYSTEM + "\nUser profile: " + json.dumps(core.profile(uid)) + f"\nIt is {meal} time in India; suggest accordingly if they are unsure."
+    return (SYSTEM + "\nUser profile: " + json.dumps(core.profile(uid)) + f"\nIt is {meal} time in India" + (f", weather in their city: {w}" if (w := weather(core.profile(uid)["city"], hour)) else "") + "; suggest accordingly (soup or chai when rainy or cold, cold items when hot) if they are unsure."
             + (f"\nTheir usual: {json.dumps(usual)}. If they say 'the usual', rebuild that cart (still preview and confirm)." if usual else ""))
 
 def run(uid, text, stats=None):

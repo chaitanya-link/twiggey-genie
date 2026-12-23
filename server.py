@@ -10,7 +10,11 @@ class Dish(BaseModel):
     id: str; name: str; price: int; veg_type: str; spice_level: int; allergens: list[str]
     rating: float; restaurant_id: str; restaurant: str; eta_minutes: int
 class Line(Dish): quantity: int
-class Dishes(BaseModel): dishes: list[Dish]
+class Rest(BaseModel): id: str; name: str; cuisine: str; rating: float; city: str
+class Dishes(BaseModel): dishes: list[Dish]; restaurants: list[Rest] = []
+def pack(ds):
+    ids = dict.fromkeys(d["restaurant_id"] for d in ds)
+    return Dishes(dishes=ds, restaurants=[Rest(**{k: core.R[i][k] for k in ("id", "name", "cuisine", "rating", "city")}) for i in ids])
 class Cart(BaseModel): items: list[Line]; total: int; over_budget: bool
 class Preview(Cart): confirmation_id: str; needs_extra_confirmation: bool
 class Order(BaseModel): order_id: str; status: str; total: int
@@ -23,11 +27,11 @@ me = lambda ctx: core.auth(bearer(ctx.request_context.request))
 @mcp.tool()
 def search_restaurants(ctx: Context, query: str = "", cuisine: str = "", veg_only: bool = False, max_price: int | None = None, min_rating: float = 0, max_eta: int | None = None, min_spice: int = 1) -> Dishes:
     """Find safe dishes from open restaurants. query matches a dish or restaurant name."""
-    return Dishes(dishes=core.search(me(ctx), query, cuisine, veg_only, max_price, min_rating, max_eta, min_spice))
+    return pack(core.search(me(ctx), query, cuisine, veg_only, max_price, min_rating, max_eta, min_spice))
 @mcp.tool()
 def get_menu(ctx: Context, restaurant_id: str) -> Dishes:
     """Menu of one restaurant, filtered to the user's diet and allergens."""
-    return Dishes(dishes=core.menu(me(ctx), restaurant_id))
+    return pack(core.menu(me(ctx), restaurant_id))
 @mcp.tool()
 def add_to_cart(ctx: Context, dish_id: str, quantity: int = 1) -> Cart:
     """Change a dish quantity by this amount; negative removes."""
@@ -77,6 +81,24 @@ async def _me(req, uid): return JSONResponse(core.profile(uid))
 @route("/api/profile", "PATCH")
 async def _profile(req, uid):
     p = core.update_profile(uid, await req.json()); agent.SESS.pop(uid, None); return JSONResponse(p)
+@route("/api/group", "POST")
+async def _group(req, uid): return JSONResponse({"group_id": core.create_group(uid)})
+def public(path, method):
+    def deco(h):
+        async def w(req):
+            try: return await h(req, core.group_host(req.path_params["gid"]))
+            except (core.Refused, KeyError) as e: return JSONResponse({"error": str(e)}, 400)
+        mcp.custom_route(path, [method])(w); return h
+    return deco
+@public("/api/group/{gid}/search", "GET")
+async def _gsearch(req, host): return JSONResponse(core.search(host, req.query_params.get("q", ""))[:12])
+@public("/api/group/{gid}/cart", "GET")
+async def _gcart(req, host): return JSONResponse(core.view(host))
+@public("/api/group/{gid}/add", "POST")
+async def _gadd(req, host):
+    b = await req.json(); return JSONResponse(core.add(host, b["dish_id"], max(1, min(int(b.get("quantity", 1)), 5))))
+@mcp.custom_route("/group/{gid}", ["GET"])
+async def group_page(req): return FileResponse(os.path.join(os.path.dirname(__file__), "web", "group.html"))
 @route("/api/cart", "GET")
 async def _cart(req, uid): return JSONResponse(core.view(uid))
 @route("/api/track/{oid}", "GET")

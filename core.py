@@ -78,7 +78,7 @@ def search(uid, query="", cuisine="", veg_only=False, max_price=None, min_rating
 def menu(uid, rid):
     p = profile(uid)
     if rid not in R: raise Refused("unknown restaurant")
-    return [dish(d, p) for d in D.values() if d["restaurant_id"] == rid and orderable(d, p)]
+    return [dish(d, p) for d in D.values() if d["restaurant_id"] == rid and not unsafe(d, p)]
 
 def cart(uid): return json.loads(one("select cart from users where id=?", uid)[0])
 
@@ -113,14 +113,14 @@ def preview(uid):
     snap, cid = snapshot(uid), "cnf_" + secrets.token_urlsafe(12)
     db.execute("insert into previews(id,uid,snap,expires) values(?,?,?,?)", (cid, uid, snap, time.time() + 300))
     v = view(uid)
-    return {**v, "confirmation_id": cid, "needs_extra_confirmation": v["total"] > 2000}
+    return {**v, "confirmation_id": cid, "needs_extra_confirmation": v["total"] > 2000 or v["over_budget"]}
 
 def place(uid, cid, confirm_high_value=False):
     row = one("select snap,expires,used from previews where id=? and uid=?", cid, uid)
     if not row or row[2] or row[1] < time.time(): raise Refused("invalid or expired confirmation id; call preview_order")
     if row[0] != snapshot(uid): raise Refused("cart changed; preview again")
     v = view(uid)
-    if v["total"] > 2000 and not confirm_high_value: raise Refused("above Rs 2000: ask the user again, then set confirm_high_value")
+    if (v["total"] > 2000 or v["over_budget"]) and not confirm_high_value: raise Refused("above Rs 2000 or above the user's budget: ask the user again, then set confirm_high_value")
     if not db.execute("update previews set used=1 where id=? and used=0", (cid,)).rowcount: raise Refused("already used")
     oid = "ord_" + secrets.token_hex(6)
     db.execute("insert into orders(id,uid,items,total,placed) values(?,?,?,?,?)", (oid, uid, json.dumps(v["items"]), v["total"], time.time()))
@@ -152,3 +152,11 @@ def usual(uid):
     top = max(set(names), key=names.count)
     last = next(o for o in rows if o[0]["restaurant"] == top)
     return {"restaurant": top, "dishes": [f'{i["quantity"]}x {i["name"]} ({i["id"]})' for i in last]}
+
+db.execute("create table if not exists groups(id text primary key, uid int, created real)")
+def create_group(uid):
+    gid = secrets.token_urlsafe(8); db.execute("insert into groups values(?,?,?)", (gid, uid, time.time())); return gid
+def group_host(gid):
+    row = one("select uid,created from groups where id=?", gid)
+    if not row or row[1] < time.time() - 86400: raise Refused("group link expired or invalid")
+    return row[0]
