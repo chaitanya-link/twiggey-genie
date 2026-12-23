@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<style>:root{--o:#fc8019;--bg:#fff7f0;--ink:#1c1c1c;--card:#fff}@media(prefers-color-scheme:dark){:root{--bg:#161412;--ink:#f3efe9;--card:#241f1b}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--o);color:#fff;padding:12px 20px;font-weight:700;display:flex;justify-content:space-between}
+main{display:grid;grid-template-columns:1fr 320px;gap:16px;max-width:1100px;margin:16px auto;padding:0 12px;height:calc(100vh - 90px)}
+@media(max-width:800px){main{grid-template-columns:1fr;height:auto}}
+.card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 1px 6px #0002}
+#log{overflow:auto;display:flex;flex-direction:column;gap:8px;height:100%}.m{padding:8px 12px;border-radius:12px;max-width:85%;white-space:pre-wrap}
+.u{align-self:flex-end;background:var(--o);color:#fff}.a{background:#8881}details{font-size:12px;opacity:.85;align-self:flex-start;max-width:95%}pre{white-space:pre-wrap;overflow:auto;max-height:160px}
+input,select,button{font:inherit;padding:8px;border-radius:8px;border:1px solid #8886;background:var(--card);color:var(--ink)}button{background:var(--o);color:#fff;border:0;cursor:pointer}
+#auth{max-width:420px;margin:30px auto;display:grid;gap:8px}#chat{display:grid;grid-template-rows:1fr auto;gap:8px;overflow:hidden}form{display:flex;gap:8px}form input{flex:1}.row{display:flex;justify-content:space-between}</style></head><body>
+<header><span>Twiggy Genie</span><span><span id="who"></span> <button onclick="edit()">Edit profile</button> <button onclick="delete localStorage.tw;location.reload()">Log out</button></span></header>
+<div id="auth" class="card"><h3>Meet Genie</h3><input id="email" placeholder="email (blank = guest)"><input id="pw" type="password" placeholder="password">
+<select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select><input id="al" placeholder="allergens, comma separated (peanut, tree_nut)">
+<select id="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select><input id="bud" type="number" value="500" placeholder="budget">
+<button onclick="go('signup')">Sign up</button><button onclick="go('login')">Log in</button><button onclick="go('guest')">Try as guest</button><small id="err"></small></div>
+<main hidden id="app"><section class="card" id="chat"><div id="log"></div><form id="f"><input id="q" autocomplete="off" placeholder="order something spicy under 300, no peanuts..."><button>Send</button></form></section>
+<aside class="card"><h3>Your cart</h3><div id="cart">Empty</div><hr><div id="track"></div></aside></main>
+<script>
+const $=id=>document.getElementById(id);let T=localStorage.tw||"";
+const api=(p,o={})=>fetch(p,{...o,headers:{Authorization:"Bearer "+T,"Content-Type":"application/json"}});
+async function go(kind){const profile={diet:$("diet").value,allergens:$("al").value.split(",").map(s=>s.trim()).filter(Boolean),city:$("city").value,budget:+$("bud").value||500};
+ const body=kind=="guest"?profile:kind=="signup"?{email:$("email").value,password:$("pw").value,profile}:{email:$("email").value,password:$("pw").value};
+ const r=await fetch(kind=="guest"?"/api/eval/token":"/api/"+kind,{method:"POST",body:JSON.stringify(body)});const j=await r.json();
+ if(!j.token){$("err").textContent=j.error;return}T=j.token;localStorage.tw=T;boot()}
+async function boot(){const r=await api("/api/me");if(!r.ok)return;const p=await r.json();$("auth").hidden=true;$("app").hidden=false;
+ $("who").textContent=`${p.diet} · ${p.city} · avoids: ${p.allergens.join(", ")||"nothing"}`;cart((await(await api("/api/cart")).json()))}
+function msg(t,c){const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("log").append(d);$("log").scrollTop=1e9;return d}
+function cart(c){$("cart").innerHTML=c.items.length?c.items.map(i=>`<div class=row><span>${i.quantity}× ${esc(i.name)}<br><small>${esc(i.restaurant)} · ${i.eta_minutes} min</small></span><b>₹${i.price*i.quantity}</b></div>`).join("")+`<hr><div class=row><b>Total</b><b>₹${c.total}</b></div>`+(c.over_budget?"<small>Over your budget</small>":""):"Empty"}
+async function edit(){const al=prompt("Allergens (comma separated, blank = none)");if(al===null)return;const b=prompt("Default budget in rupees");
+ const r=await api("/api/profile",{method:"PATCH",body:JSON.stringify({allergens:al.split(",").map(s=>s.trim()).filter(Boolean),...(+b?{budget:+b}:{})})});
+ if(r.ok){msg("Profile updated. Your cart was cleared so every item is re-checked against it.","a");boot()}else msg((await r.json()).error,"a")}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function watch(id){const t=setInterval(async()=>{const s=await(await api("/api/track/"+id)).json();$("track").textContent=`Order ${id}: ${s.status}`;if(["DELIVERED","CANCELLED"].includes(s.status))clearInterval(t)},4000)}
+$("f").onsubmit=async e=>{e.preventDefault();const t=$("q").value.trim();if(!t)return;$("q").value="";msg(t,"u");
+ const r=await api("/api/chat",{method:"POST",body:JSON.stringify({message:t})});const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+ while(true){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split("\n\n");buf=parts.pop();
+  for(const p of parts){const ev=JSON.parse(p.slice(6));if(ev.type=="text"||ev.type=="error")msg(ev.text,"a");
+   else if(ev.type=="cart")cart(ev.cart);else if(ev.type=="tool"){const d=document.createElement("details");d.innerHTML=`<summary>🔧 ${ev.name}(${esc(JSON.stringify(ev.args))})</summary><pre>${esc(JSON.stringify(ev.result,null,1))}</pre>`;$("log").append(d);
+    if(ev.name=="place_order"&&ev.result.order_id)watch(ev.result.order_id)}}}};
+if(T)boot();
+</script></body></html>
