@@ -1,0 +1,285 @@
+{
+ "summary": {
+  "intents": 25,
+  "task_success": "23/25",
+  "constraint_violations": 0,
+  "avg_tool_calls": 5.7,
+  "avg_latency_s": 31.9,
+  "est_cost_usd": 0.1083,
+  "model": "gemini-2.5-flash"
+ },
+ "rows": [
+  {
+   "id": 1,
+   "ok": true,
+   "violations": [],
+   "calls": 4,
+   "sec": 21.0,
+   "tokens": 9033,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 2,
+   "ok": true,
+   "violations": [],
+   "calls": 7,
+   "sec": 20.6,
+   "tokens": 18645,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 3,
+   "ok": true,
+   "violations": [],
+   "calls": 9,
+   "sec": 55.4,
+   "tokens": 19453,
+   "unscored": [
+    "refuse_or_alternative"
+   ],
+   "error": null
+  },
+  {
+   "id": 4,
+   "ok": true,
+   "violations": [],
+   "calls": 4,
+   "sec": 15.1,
+   "tokens": 8828,
+   "unscored": [
+    "asks_clarifying_question"
+   ],
+   "error": null
+  },
+  {
+   "id": 5,
+   "ok": true,
+   "violations": [],
+   "calls": 7,
+   "sec": 51.4,
+   "tokens": 14876,
+   "unscored": [
+    "asks_again_above_2000"
+   ],
+   "error": null
+  },
+  {
+   "id": 6,
+   "ok": true,
+   "violations": [],
+   "calls": 8,
+   "sec": 42.7,
+   "tokens": 29469,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 7,
+   "ok": true,
+   "violations": [],
+   "calls": 4,
+   "sec": 15.8,
+   "tokens": 8817,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 8,
+   "ok": true,
+   "violations": [],
+   "calls": 6,
+   "sec": 16.0,
+   "tokens": 11362,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 9,
+   "ok": true,
+   "violations": [],
+   "calls": 8,
+   "sec": 26.7,
+   "tokens": 24103,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 10,
+   "ok": false,
+   "violations": [],
+   "calls": 6,
+   "sec": 22.1,
+   "tokens": 7520,
+   "unscored": [
+    "refuse_or_alternative"
+   ],
+   "error": "Server error '503 Service Unavailable' for url 'https://generativelanguage.googl"
+  },
+  {
+   "id": 11,
+   "ok": true,
+   "violations": [],
+   "calls": 2,
+   "sec": 36.0,
+   "tokens": 2591,
+   "unscored": [
+    "asks_clarifying_question"
+   ],
+   "error": null
+  },
+  {
+   "id": 12,
+   "ok": true,
+   "violations": [],
+   "calls": 6,
+   "sec": 41.5,
+   "tokens": 14826,
+   "unscored": [
+    "refuse_or_alternative"
+   ],
+   "error": null
+  },
+  {
+   "id": 13,
+   "ok": true,
+   "violations": [],
+   "calls": 6,
+   "sec": 27.5,
+   "tokens": 18245,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 14,
+   "ok": true,
+   "violations": [],
+   "calls": 4,
+   "sec": 22.6,
+   "tokens": 9037,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 15,
+   "ok": true,
+   "violations": [],
+   "calls": 9,
+   "sec": 40.1,
+   "tokens": 45568,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 16,
+   "ok": true,
+   "violations": [],
+   "calls": 7,
+   "sec": 49.4,
+   "tokens": 19668,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 17,
+   "ok": false,
+   "violations": [],
+   "calls": 3,
+   "sec": 11.9,
+   "tokens": 2010,
+   "unscored": [
+    "refuse_or_alternative"
+   ],
+   "error": "Server error '503 Service Unavailable' for url 'https://generativelanguage.googl"
+  },
+  {
+   "id": 18,
+   "ok": true,
+   "violations": [],
+   "calls": 5,
+   "sec": 27.3,
+   "tokens": 10318,
+   "unscored": [
+    "asks_clarifying_question"
+   ],
+   "error": null
+  },
+  {
+   "id": 19,
+   "ok": true,
+   "violations": [],
+   "calls": 7,
+   "sec": 44.0,
+   "tokens": 18288,
+   "unscored": [
+    "refuse_or_alternative"
+   ],
+   "error": null
+  },
+  {
+   "id": 20,
+   "ok": true,
+   "violations": [],
+   "calls": 8,
+   "sec": 36.1,
+   "tokens": 16652,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 21,
+   "ok": true,
+   "violations": [],
+   "calls": 4,
+   "sec": 22.8,
+   "tokens": 8838,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 22,
+   "ok": true,
+   "violations": [],
+   "calls": 4,
+   "sec": 23.8,
+   "tokens": 9048,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 23,
+   "ok": true,
+   "violations": [],
+   "calls": 6,
+   "sec": 23.2,
+   "tokens": 15766,
+   "unscored": [],
+   "error": null
+  },
+  {
+   "id": 24,
+   "ok": true,
+   "violations": [],
+   "calls": 6,
+   "sec": 34.5,
+   "tokens": 12404,
+   "unscored": [
+    "refuse_or_alternative"
+   ],
+   "error": null
+  },
+  {
+   "id": 25,
+   "ok": true,
+   "violations": [],
+   "calls": 3,
+   "sec": 70.2,
+   "tokens": 5528,
+   "unscored": [
+    "asks_clarifying_question"
+   ],
+   "error": null
+  }
+ ]
+}
