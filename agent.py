@@ -37,13 +37,15 @@ def weather(city, hour):
     except Exception: return ""
 
 def llm(messages):
-    for wait in (0, 5, 15, 30, 60):  # back off when the provider rate-limits (429)
+    for wait in (0, 5, 15, 30, 60):  # back off when the provider rate-limits or errors
         time.sleep(wait)
         r = httpx.post(os.getenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai").rstrip("/") + "/chat/completions",
                        headers={"Authorization": "Bearer " + os.environ["LLM_API_KEY"]}, timeout=90,
                        json={"model": os.getenv("LLM_MODEL", "gemini-2.5-flash"), "messages": messages, "tools": SPECS, "temperature": 0.2})
-               if r.status_code not in (429, 500, 502, 503): break
-    r.raise_for_status(); return r.json()
+        if r.status_code not in (429, 500, 502, 503):
+            break
+    r.raise_for_status()
+    return r.json()
 
 def act(uid, st, name, a):
     try:
