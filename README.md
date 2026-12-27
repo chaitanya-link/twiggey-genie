@@ -6,7 +6,7 @@
 
 # 
 
-# \*\*Live:\*\* https://YOUR-RENDER-URL.onrender.com
+# \*\*Live:\*\* https://twiggey-genie.onrender.com
 
 # (Free hosting sleeps when idle, so the first load can take about 50 seconds.)
 
@@ -28,7 +28,7 @@
 
 # | Web app | `web/` | Streaming chat, visible tool calls, live cart, order tracking, voice, group-order page |
 
-# | Evals | `evals/run\_evals.py` | Runs sample intents end to end and reports the metrics below |
+# | Evals | `evals/run\\\_evals.py` | Runs sample intents end to end and reports the metrics below |
 
 # | Tests | `tests/` | Unit tests plus end-to-end tests through a real MCP client |
 
@@ -78,7 +78,7 @@
 
 # 
 
-# `.env` settings: `LLM\_API\_KEY` (any OpenAI-compatible provider; free Gemini key from aistudio.google.com/apikey), `LLM\_BASE\_URL`, `LLM\_MODEL` (default `gemini-2.5-flash`), `DB` (SQLite file), `PORT`.
+# `.env` settings: `LLM\\\_API\\\_KEY` (any OpenAI-compatible provider; free Gemini key from aistudio.google.com/apikey), `LLM\\\_BASE\\\_URL`, `LLM\\\_MODEL` (default `gemini-2.5-flash`), `DB` (SQLite file), `PORT`.
 
 # 
 
@@ -92,7 +92,7 @@
 
 # ```
 
-# Evals (needs `LLM\_API\_KEY`):
+# Evals (needs `LLM\\\_API\\\_KEY`):
 
 # ```
 
@@ -124,11 +124,11 @@
 
 # 
 
-# Tools: `search\_restaurants`, `get\_menu`, `add\_to\_cart`, `view\_cart`, `preview\_order`, `place\_order`, `track\_order`, `cancel\_order`. All have typed input and output schemas.
+# Tools: `search\\\_restaurants`, `get\\\_menu`, `add\\\_to\\\_cart`, `view\\\_cart`, `preview\\\_order`, `place\\\_order`, `track\\\_order`, `cancel\\\_order`. All have typed input and output schemas.
 
 # 
 
-# Other endpoints: `POST /api/signup`, `POST /api/login`, `PATCH /api/profile`, `GET /api/cart`, `POST /api/chat` (SSE), `GET /api/track/{order\_id}`, `POST /api/group`.
+# Other endpoints: `POST /api/signup`, `POST /api/login`, `PATCH /api/profile`, `GET /api/cart`, `POST /api/chat` (SSE), `GET /api/track/{order\\\_id}`, `POST /api/group`.
 
 # 
 
@@ -136,13 +136,13 @@
 
 # 
 
-# \- \*\*Allergens and diet:\*\* dishes that break the user's profile are filtered from search and menus, refused at `add\_to\_cart`, and checked again at preview and placement.
+# \- \*\*Allergens and diet:\*\* dishes that break the user's profile are filtered from search and menus, refused at `add\\\_to\\\_cart`, and checked again at preview and placement.
 
-# \- \*\*Confirmation id:\*\* `place\_order` only works with an id from `preview\_order` that is real, owned by the caller, unexpired (5 minutes), unused, and tied to an unchanged cart.
+# \- \*\*Confirmation id:\*\* `place\\\_order` only works with an id from `preview\\\_order` that is real, owned by the caller, unexpired (5 minutes), unused, and tied to an unchanged cart.
 
 # \- \*\*Above Rs 2,000 or above the user's budget:\*\* placement needs an explicit extra confirmation flag. Genie additionally needs the user to say yes twice.
 
-# \- \*\*Genie gate:\*\* `agent.act` refuses `place\_order` unless the user's own message was a yes after the latest preview.
+# \- \*\*Genie gate:\*\* `agent.act` refuses `place\\\_order` unless the user's own message was a yes after the latest preview.
 
 # \- \*\*Prompt injection:\*\* restaurant descriptions are never returned by any tool, so injected text cannot reach a model.
 
@@ -190,7 +190,7 @@
 
 # 
 
-# Model `gemini-2.5-flash` (free tier), first 25 sample intents, `python evals/run\_evals.py 25`. Raw rows are in `evals/results.json`.
+# Model `gemini-2.5-flash` (free tier), first 25 sample intents, `python evals/run\\\_evals.py 25`. Raw rows are in `evals/results.json`.
 
 # 
 
@@ -224,7 +224,7 @@
 
 # \- SQLite storage: on free hosting without a persistent disk, accounts and orders reset on restart.
 
-# \- Opening hours are ignored; "closed" means `is\_open: false`.
+# \- Opening hours are ignored; "closed" means `is\\\_open: false`.
 
 # \- Over raw MCP, the extra-confirmation flag is set by the client's model. Only Genie adds a human-yes gate in code.
 
